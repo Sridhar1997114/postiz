@@ -1,11 +1,18 @@
+console.log('DEBUG: start.mcp.ts loaded, importing INestApplication...');
 import { INestApplication } from '@nestjs/common';
+console.log('DEBUG: Importing Express request...');
 import { Request, Response } from 'express';
+console.log('DEBUG: Importing MastraService...');
 import { MastraService } from '@gitroom/nestjs-libraries/chat/mastra.service';
-import { MCPServer } from '@mastra/mcp';
+console.log('DEBUG: Importing randomUUID...');
 import { randomUUID } from 'crypto';
+console.log('DEBUG: Importing OrganizationService...');
 import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
+console.log('DEBUG: Importing OAuthService...');
 import { OAuthService } from '@gitroom/nestjs-libraries/database/prisma/oauth/oauth.service';
+console.log('DEBUG: Importing runWithContext...');
 import { runWithContext } from './async.storage';
+console.log('DEBUG: Importing createOAuthMiddleware...');
 import { createOAuthMiddleware } from './oauth-middleware';
 const fixAcceptHeader = (req: Request) => {
   const value = 'application/json, text/event-stream';
@@ -19,6 +26,17 @@ const fixAcceptHeader = (req: Request) => {
 };
 
 export const startMcp = async (app: INestApplication) => {
+  console.log('DEBUG: startMcp: importing @mastra/mcp...');
+  let MCPServer;
+  try {
+    const mcpModule = await import('@mastra/mcp');
+    MCPServer = mcpModule.MCPServer;
+    console.log('DEBUG: startMcp: @mastra/mcp imported successfully.');
+  } catch (importErr) {
+    console.error('DEBUG: startMcp: failed to import @mastra/mcp:', importErr);
+    throw importErr;
+  }
+
   const mastraService = app.get(MastraService, { strict: false });
   const organizationService = app.get(OrganizationService, { strict: false });
   const oauthService = app.get(OAuthService, { strict: false });
@@ -32,9 +50,21 @@ export const startMcp = async (app: INestApplication) => {
     return organizationService.getOrgByApiKey(token);
   };
 
-  const mastra = await mastraService.mastra();
+  console.log('DEBUG: startMcp: resolving mastraService.mastra()...');
+  let mastra;
+  try {
+    mastra = await mastraService.mastra();
+    console.log('DEBUG: startMcp: mastraService.mastra() resolved successfully.');
+  } catch (mastraErr) {
+    console.error('DEBUG: startMcp: mastraService.mastra() failed to resolve:', mastraErr);
+    throw mastraErr;
+  }
+
+  console.log('DEBUG: startMcp: getting postiz agent...');
   const agent = mastra.getAgent('postiz');
+  console.log('DEBUG: startMcp: postiz agent resolved. Listing tools...');
   const tools = await agent.listTools();
+  console.log('DEBUG: startMcp: tools listed successfully. Config server...');
 
   const serverConfig = {
     name: 'Postiz MCP',

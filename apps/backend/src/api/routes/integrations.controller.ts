@@ -249,6 +249,7 @@ export class IntegrationsController {
 
       return { url };
     } catch (err) {
+      console.error("Error generating integration URL: ", err);
       return { err: true };
     }
   }

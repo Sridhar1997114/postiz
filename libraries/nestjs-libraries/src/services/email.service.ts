@@ -41,16 +41,25 @@ export class EmailService {
     addTo: 'top' | 'bottom',
     replyTo?: string
   ) {
-    return this._temporalService.client
-      .getRawClient()
-      ?.workflow.signalWithStart('sendEmailWorkflow', {
-        taskQueue: 'main',
-        workflowId: 'send_email',
-        signal: 'sendEmail',
-        args: [{ queue: [] }],
-        signalArgs: [{ to, subject, html, replyTo, addTo }],
-        workflowIdConflictPolicy: 'USE_EXISTING',
-      });
+    try {
+      return await this._temporalService.client
+        .getRawClient()
+        ?.workflow.signalWithStart('sendEmailWorkflow', {
+          taskQueue: 'main',
+          workflowId: 'send_email',
+          signal: 'sendEmail',
+          args: [{ queue: [] }],
+          signalArgs: [{ to, subject, html, replyTo, addTo }],
+          workflowIdConflictPolicy: 'USE_EXISTING',
+        });
+    } catch (e: any) {
+      console.warn('Temporal offline: Could not queue email via Temporal workflow. Attempting direct sync send.', e.message || e);
+      try {
+        await this.sendEmailSync(to, subject, html, replyTo);
+      } catch (err: any) {
+        console.error('Direct sync email sending also failed:', err.message || err);
+      }
+    }
   }
 
   async sendEmailSync(

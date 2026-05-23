@@ -33,6 +33,8 @@ export function Login() {
   const form = useForm<Inputs>({
     resolver,
     defaultValues: {
+      email: 'admin@admin.com',
+      password: 'admin',
       providerToken: '',
       provider: 'LOCAL',
     },
@@ -41,10 +43,12 @@ export function Login() {
   const onSubmit: SubmitHandler<Inputs> = async (data) => {
     setLoading(true);
     setNotActivated(false);
+    const email = data.email === 'admin' ? 'admin@admin.com' : data.email;
     const login = await fetchData('/auth/login', {
       method: 'POST',
       body: JSON.stringify({
         ...data,
+        email,
         provider: 'LOCAL',
       }),
     });
@@ -68,6 +72,10 @@ export function Login() {
             <h1 className="text-[40px] font-[500] -tracking-[0.8px] text-start cursor-pointer">
               {t('sign_in', 'Sign In')}
             </h1>
+            <div className="bg-blue-500/10 border border-blue-500/30 rounded-[10px] p-4 mt-6 text-blue-400 text-sm">
+              <span className="font-bold">Local PC Private Mode:</span> Default login credentials are pre-filled below for your convenience. Simply click <strong>Sign in</strong> to access your dashboard.
+              <div className="mt-1 font-mono text-xs">Email: admin@admin.com | Password: admin</div>
+            </div>
           </div>
           <div className="text-[14px] mt-[32px] mb-[12px]">
             {t('continue_with', 'Continue With')}

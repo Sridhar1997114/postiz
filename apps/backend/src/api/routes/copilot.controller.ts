@@ -1,3 +1,4 @@
+console.log('DEBUG: copilot.controller.ts loaded, importing NestJS common...');
 import {
   Logger,
   Controller,
@@ -8,20 +9,30 @@ import {
   Query,
   Param,
 } from '@nestjs/common';
+console.log('DEBUG: Importing @copilotkit/runtime...');
 import {
   CopilotRuntime,
   OpenAIAdapter,
   copilotRuntimeNodeHttpEndpoint,
   copilotRuntimeNextJSAppRouterEndpoint,
 } from '@copilotkit/runtime';
+console.log('DEBUG: Importing GetOrgFromRequest...');
 import { GetOrgFromRequest } from '@gitroom/nestjs-libraries/user/org.from.request';
+console.log('DEBUG: Importing Organization prisma client...');
 import { Organization } from '@prisma/client';
+console.log('DEBUG: Importing SubscriptionService...');
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
+console.log('DEBUG: Importing @ag-ui/mastra...');
 import { MastraAgent } from '@ag-ui/mastra';
+console.log('DEBUG: Importing MastraService...');
 import { MastraService } from '@gitroom/nestjs-libraries/chat/mastra.service';
+console.log('DEBUG: Importing Express request...');
 import { Request, Response } from 'express';
+console.log('DEBUG: Importing RequestContext...');
 import { RequestContext } from '@mastra/core/di';
+console.log('DEBUG: Importing CheckPolicies...');
 import { CheckPolicies } from '@gitroom/backend/services/auth/permissions/permissions.ability';
+console.log('DEBUG: Importing permission exceptions...');
 import { AuthorizationActions, Sections } from '@gitroom/backend/services/auth/permissions/permission.exception.class';
 
 export type ChannelsContext = {

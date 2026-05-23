@@ -6,33 +6,45 @@ import { Connection } from '@temporalio/client';
 export class TemporalRegister implements OnModuleInit {
   constructor(private _client: TemporalService) {}
 
-  async onModuleInit(): Promise<void> {
+  onModuleInit(): void {
     if (process.env.TEMPORAL_TLS === 'true') {
       return;
     }
-    const connection = this._client?.client?.getRawClient()
-      ?.connection as Connection;
+    // Run connection and registration asynchronously in the background
+    // to prevent blocking the NestJS application bootstrap process.
+    (async () => {
+      try {
+        const connection = this._client?.client?.getRawClient()
+          ?.connection as Connection;
 
-    const { customAttributes } =
-      await connection.operatorService.listSearchAttributes({
-        namespace: process.env.TEMPORAL_NAMESPACE || 'default',
-      });
+        if (!connection) {
+          return;
+        }
 
-    const neededAttribute = ['organizationId', 'postId'];
-    const missingAttributes = neededAttribute.filter(
-      (attr) => !customAttributes[attr]
-    );
+        const { customAttributes } =
+          await connection.operatorService.listSearchAttributes({
+            namespace: process.env.TEMPORAL_NAMESPACE || 'default',
+          });
 
-    if (missingAttributes.length > 0) {
-      await connection.operatorService.addSearchAttributes({
-        namespace: process.env.TEMPORAL_NAMESPACE || 'default',
-        searchAttributes: missingAttributes.reduce((all, current) => {
-          // @ts-ignore
-          all[current] = 1;
-          return all;
-        }, {}),
-      });
-    }
+        const neededAttribute = ['organizationId', 'postId'];
+        const missingAttributes = neededAttribute.filter(
+          (attr) => !customAttributes[attr]
+        );
+
+        if (missingAttributes.length > 0) {
+          await connection.operatorService.addSearchAttributes({
+            namespace: process.env.TEMPORAL_NAMESPACE || 'default',
+            searchAttributes: missingAttributes.reduce((all, current) => {
+              // @ts-ignore
+              all[current] = 1;
+              return all;
+            }, {}),
+          });
+        }
+      } catch (e) {
+        console.warn('Temporal: Could not connect to temporal server to register search attributes. Background queues will be unavailable.', (e as any).message || e);
+      }
+    })();
   }
 }
 

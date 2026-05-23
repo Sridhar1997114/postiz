@@ -11,7 +11,7 @@ import {
 acceptLanguage.languages(languages);
 
 // This function can be marked `async` if using `await` inside
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const nextUrl = request.nextUrl;
   const authCookie =
     request.cookies.get('auth') ||
@@ -80,7 +80,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (
-    nextUrl.pathname.startsWith('/auth/register') &&
+    (nextUrl.pathname === '/auth' || nextUrl.pathname.startsWith('/auth/register')) &&
     process.env.DISABLE_REGISTRATION === 'true'
   ) {
     return NextResponse.redirect(new URL('/auth/login', nextUrl.href));

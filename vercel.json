@@ -1,0 +1,7 @@
+{
+  "buildCommand": "pnpm run build:frontend",
+  "outputDirectory": "apps/frontend/.next",
+  "installCommand": "pnpm install",
+  "framework": "nextjs",
+  "ignoreCommand": "exit 0"
+}
